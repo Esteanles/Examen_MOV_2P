@@ -19,21 +19,21 @@ public class GameManager : MonoBehaviour
 
     [Header("Paneles UI")]
     public GameObject gameOverPanel;
-    private Button reiniciarButton; // Referencia al botón guardada
+    private Button reiniciarButton; 
 
     [Header("Configuración de Sonido")]
-    public AudioSource miAudioSource; // Arrastra el AudioSource de la jerarquía
-    public AudioClip sonidoClic;      // Sonido al ganar puntos
-    public AudioClip sonidoFallo;     // Sonido al perder vida
-    public AudioClip sonidoStart;     // Sonido al presionar START
-    public AudioClip sonidoReinicio;  // Sonido al presionar REINICIAR
+    public AudioSource miAudioSource; 
+    public AudioClip sonidoClic;     
+    public AudioClip sonidoFallo;     
+    public AudioClip sonidoStart;    
+    public AudioClip sonidoReinicio;  
 
     [Header("Música de Fondo")]
-    public AudioSource musicaFondo;   // Arrastra aquí el objeto que tiene la música
+    public AudioSource musicaFondo;   
 
     private void Awake()
     {
-        // Sistema Singleton corregido
+    
         if (Instance == null)
         {
             Instance = this;
@@ -44,19 +44,19 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Método para el botón de la escena START
+ 
     public void LoadGameScene()
     {
-        // Cargamos la escena
+
         SceneManager.LoadScene("Game");
     }
 
-    // Inicializa las variables al empezar a jugar
+  
     public void StartGame()
     {
         Debug.Log("=== StartGame() fue llamado ===");
         
-        // Esto hará que el sonido de inicio suene en cuanto cargue la escena 'Game'
+      
         ReproducirSonido(sonidoStart); 
 
         isGameActive = true;
@@ -73,8 +73,7 @@ public class GameManager : MonoBehaviour
         {
             score += puntos;
             if (scoreText != null) scoreText.text = "Score: " + score;
-            
-            // Reproduce sonido de punto
+          
             ReproducirSonido(sonidoClic);
         }
     }
@@ -95,7 +94,6 @@ public class GameManager : MonoBehaviour
 
     void ActualizarCorazonesUI()
     {
-        // El error NullReference ocurría porque la lista no estaba asignada en el Inspector
         if (listaCorazones == null || listaCorazones.Length == 0) return;
 
         for (int i = 0; i < listaCorazones.Length; i++)
@@ -112,14 +110,14 @@ public class GameManager : MonoBehaviour
         isGameActive = false;
         Debug.Log("=== GAME OVER INICIADO ===");
 
-        // 1. DETENER LA MÚSICA DE FONDO
+        
         if (musicaFondo != null)
         {
             musicaFondo.Stop();
             Debug.Log("✓ Música de fondo detenida");
         }
 
-        // 2. DESACTIVAR TODOS LOS CORAZONES FORZADAMENTE
+       
         if (listaCorazones != null && listaCorazones.Length > 0)
         {
             for (int i = 0; i < listaCorazones.Length; i++)
@@ -132,10 +130,10 @@ public class GameManager : MonoBehaviour
             }
         }
 
-        // 3. REPRODUCIR SONIDO DE FALLO
+        
         ReproducirSonido(sonidoFallo);
 
-        // 4. ACTUALIZAR EL MARCADOR FINAL
+       
         if (finalScoreText != null)
         {
             finalScoreText.text = "Puntaje: " + score;
@@ -146,17 +144,16 @@ public class GameManager : MonoBehaviour
             Debug.LogError("✗ finalScoreText es NULL");
         }
 
-        // 5. MOSTRAR EL PANEL DE GAME OVER
+        
         if (gameOverPanel != null)
         {
             Debug.Log("Panel encontrado: " + gameOverPanel.name);
             Debug.Log("Panel activo antes: " + gameOverPanel.activeInHierarchy);
             
-            // Activar el panel y su padre si es necesario
+    
             gameOverPanel.SetActive(true);
             Debug.Log("Panel activo después: " + gameOverPanel.activeInHierarchy);
-            
-            // Verificar si el panel está dentro de un Canvas
+           
             Canvas canvas = gameOverPanel.GetComponentInParent<Canvas>();
             if (canvas != null)
             {
@@ -168,7 +165,7 @@ public class GameManager : MonoBehaviour
                 Debug.LogWarning("⚠ El Panel no está dentro de un Canvas");
             }
             
-            // 6. BUSCAR Y CONFIGURAR EL BOTÓN DE REINICIO AUTOMÁTICAMENTE
+            
             ConfigurarBotonReinicio();
             
             Debug.Log("✓ Panel de Game Over activado");
@@ -183,12 +180,12 @@ public class GameManager : MonoBehaviour
     {
         if (reiniciarButton == null)
         {
-            // Buscar todos los botones dentro del panel
+           
             Button[] botones = gameOverPanel.GetComponentsInChildren<Button>();
             
             if (botones.Length > 0)
             {
-                reiniciarButton = botones[0]; // Asume que el primer botón es el de reinicio
+                reiniciarButton = botones[0]; 
                 Debug.Log("Botón encontrado: " + reiniciarButton.name);
             }
             else
@@ -198,23 +195,23 @@ public class GameManager : MonoBehaviour
             }
         }
         
-        // Limpiar listeners previos para evitar duplicados
+     
         reiniciarButton.onClick.RemoveAllListeners();
         
-        // Asignar el método RestartGame al evento OnClick del botón
+       
         reiniciarButton.onClick.AddListener(RestartGame);
         Debug.Log("✓ Botón de reinicio configurado correctamente");
     }
 
-    // Método para el botón de REINICIAR (regresa a la escena inicial)
+   
     public void RestartGame()
     {
         Debug.Log("=== RestartGame() fue llamado ===");
         
-        // Reproducir sonido de reinicio
+        
         ReproducirSonido(sonidoReinicio);
         
-        // Cargar la escena Start después de un pequeño delay para que se escuche el sonido
+       
         Invoke("CargarEscenaStart", 0.3f);
     }
     
@@ -224,10 +221,9 @@ public class GameManager : MonoBehaviour
         SceneManager.LoadScene("Start");
     }
 
-    // Función universal para reproducir efectos de sonido (SFX)
     public void ReproducirSonido(AudioClip clip)
     {
-        // Si el AudioSource no está asignado, búscalo automáticamente
+       
         if (miAudioSource == null)
         {
             miAudioSource = GetComponent<AudioSource>();
